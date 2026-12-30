@@ -3,6 +3,9 @@ import { server, errorMessage } from './server.js'
 import Login from './Login.jsx'
 import Dashboard from './Dashboard.jsx'
 import Proposals from './Proposals.jsx'
+import ProposalPage from './ProposalPage.jsx'
+import DelegatePage from './DelegatePage.jsx'
+import { useHash } from './useHash.js'
 
 export default function App() {
   const [user, setUser] = useState(null)
@@ -10,6 +13,8 @@ export default function App() {
   const [team, setTeam] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const page = useHash()
+  const proposalId = page.match(/^proposal\/(\d+)$/)?.[1]
 
   // אחרי רענון הדף שואלים את השרת אם המשתמש עדיין מחובר.
   useEffect(() => {
@@ -72,8 +77,18 @@ export default function App() {
       ) : user ? (
         <>
           <h1>שלום, <bdi>{user.displayName}</bdi></h1>
-          <Proposals onSessionEnded={sessionEnded} />
-          <Dashboard team={team} loading={loading} onRetry={loadTeam} />
+          <nav aria-label="ראשי">
+            <a href="#" aria-current={page === '' ? 'page' : undefined}>הצבעות</a>
+            <a href="#delegate" aria-current={page === 'delegate' ? 'page' : undefined}>הנציג שלי</a>
+          </nav>
+          {proposalId ? <ProposalPage key={proposalId} id={proposalId} onSessionEnded={sessionEnded} />
+            : page === 'delegate' ? <DelegatePage onSessionEnded={sessionEnded} />
+              : (
+                <>
+                  <Proposals onSessionEnded={sessionEnded} />
+                  <Dashboard team={team} loading={loading} onRetry={loadTeam} />
+                </>
+              )}
           <button type="button" className="retry" onClick={logout}>יציאה</button>
         </>
       ) : (

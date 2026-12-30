@@ -1,8 +1,10 @@
 import axios from 'axios'
 
+export const serverUrl = import.meta.env.VITE_SERVER_URL ?? 'http://localhost:8080'
+
 // withCredentials שולח את עוגיית ההתחברות. קוד האתר לא יכול לקרוא אותה.
 export const server = axios.create({
-  baseURL: import.meta.env.VITE_SERVER_URL ?? 'http://localhost:8080',
+  baseURL: serverUrl,
   timeout: 5000,
   withCredentials: true,
 })

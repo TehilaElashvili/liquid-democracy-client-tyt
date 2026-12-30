@@ -1,17 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { server, errorMessage } from './server.js'
 import NewProposal from './NewProposal.jsx'
+import { formatTime, STATUS_LABELS } from './format.js'
 
 const GROUPS = [
-  { status: 'OPEN', title: 'פתוחות להצבעה', label: 'פתוחה' },
-  { status: 'SCHEDULED', title: 'ייפתחו בהמשך', label: 'מתוכננת' },
-  { status: 'CLOSED', title: 'הסתיימו', label: 'סגורה' },
+  { status: 'OPEN', title: 'פתוחות להצבעה' },
+  { status: 'SCHEDULED', title: 'ייפתחו בהמשך' },
+  { status: 'CLOSED', title: 'הסתיימו' },
 ]
 const MAX_WAIT = 60_000
-
-function formatTime(iso) {
-  return new Date(iso).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })
-}
 
 /** כמה זמן לחכות עד שהצעה כלשהי תיפתח או תיסגר לפי שעון השרת, ולכל היותר דקה. */
 function timeToNextChange({ serverTime, proposals }) {
@@ -27,6 +24,7 @@ export default function Proposals({ onSessionEnded }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [writing, setWriting] = useState(false)
+  const [demoError, setDemoError] = useState('')
 
   const load = useCallback(async () => {
     try {
@@ -48,9 +46,19 @@ export default function Proposals({ onSessionEnded }) {
     return () => clearTimeout(timer)
   }, [data, error, load])
 
-  function published() {
+  function published(proposal) {
     setWriting(false)
-    load()
+    if (proposal.simulation) window.location.hash = `proposal/${proposal.id}`
+    else load()
+  }
+
+  async function startFourMembers() {
+    try {
+      published((await server.post('/simulations/four-members')).data.proposal)
+    } catch (failure) {
+      if (failure.response?.status === 401) onSessionEnded()
+      else setDemoError(errorMessage(failure))
+    }
   }
 
   if (!data) {
@@ -77,10 +85,11 @@ export default function Proposals({ onSessionEnded }) {
             {proposals.map((proposal) => (
               <article key={proposal.id} className="proposal">
                 <div className="proposal-tags">
-                  <span className={`status ${group.status.toLowerCase()}`}>{group.label}</span>
+                  <span className={`status ${group.status.toLowerCase()}`}>{STATUS_LABELS[group.status]}</span>
                   <span>{proposal.topic}</span>
+                  {proposal.simulation && <span className="status simulation">סימולציה</span>}
                 </div>
-                <h3><bdi>{proposal.title}</bdi></h3>
+                <h3><a href={`#proposal/${proposal.id}`}><bdi>{proposal.title}</bdi></a></h3>
                 <p className="description">{proposal.description}</p>
                 <dl>
                   <div><dt>פתיחה</dt><dd><time dateTime={proposal.opensAt}>{formatTime(proposal.opensAt)}</time></dd></div>
@@ -92,6 +101,11 @@ export default function Proposals({ onSessionEnded }) {
           </div>
         )
       })}
+
+      <h2>תרחיש ארבעת החברים</h2>
+      <p>נועה, עומר, יעל ודני פועלים לפי הסדר במשך כדקה, ואחרי כל פעולה הספירה מושווית לתוצאה הצפויה.</p>
+      {demoError && <p role="alert" className="error">{demoError}</p>}
+      <button type="button" className="retry" onClick={startFourMembers}>הפעלת התרחיש</button>
     </section>
   )
 }
