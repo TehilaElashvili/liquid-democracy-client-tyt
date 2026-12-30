@@ -126,6 +126,26 @@ button:hover {
   background: #d5e9df;
 }
 
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+small {
+  display: block;
+  margin-top: 4px;
+  color: #48615d;
+  font-weight: normal;
+}
+
+.error {
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: #fdecea;
+  color: #8c1d18;
+}
+
 :focus-visible {
   outline: 3px solid #bc5425;
   outline-offset: 3px;

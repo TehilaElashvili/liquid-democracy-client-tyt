@@ -1,7 +1,7 @@
-export default function Dashboard({ team, loading, onRetry }) {
+export default function Dashboard({ user, team, loading, onRetry }) {
   return (
     <section>
-      <h1>לוח הבקרה</h1>
+      <h1>שלום, <bdi>{user.displayName}</bdi></h1>
       {loading ? (
         <p role="status">טוענים את פרטי הצוות…</p>
       ) : team ? (

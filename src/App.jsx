@@ -1,14 +1,40 @@
-import { useState } from 'react'
-import axios from 'axios'
+import { useEffect, useState } from 'react'
+import { server, errorMessage } from './server.js'
 import Login from './Login.jsx'
 import Dashboard from './Dashboard.jsx'
 
-const server = axios.create({ baseURL: 'http://localhost:8080', timeout: 5000 })
-
 export default function App() {
-  const [showDashboard, setShowDashboard] = useState(false)
+  const [user, setUser] = useState(null)
+  const [checking, setChecking] = useState(true)
   const [team, setTeam] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  // אחרי רענון הדף שואלים את השרת אם המשתמש עדיין מחובר.
+  useEffect(() => {
+    server.get('/me')
+      .then((response) => enter(response.data.user))
+      .catch((failure) => {
+        if (failure.response?.status !== 401) setError(errorMessage(failure))
+      })
+      .finally(() => setChecking(false))
+  }, [])
+
+  function enter(loggedInUser) {
+    setError('')
+    setUser(loggedInUser)
+    loadTeam()
+  }
+
+  async function logout() {
+    setError('')
+    try {
+      await server.post('/logout')
+      setUser(null)
+    } catch (failure) {
+      setError(errorMessage(failure))
+    }
+  }
 
   async function loadTeam() {
     setLoading(true)
@@ -27,13 +53,6 @@ export default function App() {
     }
   }
 
-  function togglePage() {
-    if (!showDashboard && !loading) {
-      loadTeam()
-    }
-    setShowDashboard(!showDashboard)
-  }
-
   return (
     <main>
       <header>
@@ -41,13 +60,17 @@ export default function App() {
         דמוקרטיה נזילה
       </header>
 
-      {showDashboard
-        ? <Dashboard team={team} loading={loading} onRetry={loadTeam} />
-        : <Login />}
-
-      <button type="button" onClick={togglePage}>
-        {showDashboard ? 'חזרה למסך ההתחברות' : 'מעבר ללוח הבקרה'}
-      </button>
+      {error && <p role="alert" className="error">{error}</p>}
+      {checking ? (
+        <p role="status">בודקים אם יש חיבור פעיל…</p>
+      ) : user ? (
+        <>
+          <Dashboard user={user} team={team} loading={loading} onRetry={loadTeam} />
+          <button type="button" onClick={logout}>יציאה</button>
+        </>
+      ) : (
+        <Login onLogin={enter} />
+      )}
     </main>
   )
 }
