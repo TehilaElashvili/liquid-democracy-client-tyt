@@ -4,6 +4,8 @@
 
 הסבר מלא על המערכת, התרשימים, חשבונות ההדגמה וההרחבות נמצאים ב-[README של השרת](https://github.com/TehilaElashvili/liquid-democracy-server-tyt).
 
+מבנה השרת והאתר מתואר ב-[מסמך הארכיטקטורה](ARCHITECTURE.md).
+
 ## הרצה
 
 קודם מפעילים את השרת בכתובת `http://localhost:8080`. אחר כך, עם Node.js 22.12 ומעלה, בתיקייה הזאת:
