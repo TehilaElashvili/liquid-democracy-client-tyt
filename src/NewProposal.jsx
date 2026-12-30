@@ -98,8 +98,10 @@ export default function NewProposal({ topics, onPublished, onCancel }) {
 
       <p className="note">אחרי הפרסום אי אפשר לשנות את המועדים או לסגור את ההצבעה ידנית.</p>
       {error && <p role="alert" className="error">{error}</p>}
+      <div className="actions">
       <button type="submit" disabled={sending}>{sending ? 'מפרסמים…' : simulation ? 'הפעלת הסימולציה' : 'פרסום ההצעה'}</button>
-      <button type="button" className="retry" onClick={onCancel} disabled={sending}>ביטול</button>
+      <button type="button" className="secondary" onClick={onCancel} disabled={sending}>ביטול</button>
+      </div>
     </form>
   )
 }

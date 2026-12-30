@@ -64,7 +64,7 @@ export default function Login({ onLogin }) {
         </button>
       </form>
 
-      <button type="button" className="retry" onClick={switchMode} disabled={sending}>
+      <button type="button" className="secondary" onClick={switchMode} disabled={sending}>
         {registering ? 'כבר יש לי חשבון' : 'אין לי חשבון, להרשמה'}
       </button>
     </section>

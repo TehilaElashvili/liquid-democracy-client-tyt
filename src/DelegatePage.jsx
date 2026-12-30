@@ -45,22 +45,22 @@ export default function DelegatePage({ onSessionEnded }) {
     member.displayName.toLowerCase().includes(text) || member.username.includes(text))
 
   return (
-    <section>
-      <h2>הנציג שלי</h2>
-      <p>הנציג מצביע גם בשמך בכל ההצבעות הפתוחות והעתידיות שבהן לא הצבעת בעצמך. אפשר להחליף או לבטל בכל רגע.</p>
+    <section className="narrow">
+      <h1>הנציג שלי</h1>
+      <p className="lead">הנציג מצביע גם בשמך בכל ההצבעות הפתוחות והעתידיות שבהן לא הצבעת בעצמך. אפשר להחליף או לבטל בכל רגע.</p>
 
-      <div className="panel">
+      <div className="panel current-delegate">
         {current ? (
           <>
             <p>הנציג הכללי שלך: <strong><bdi>{current.displayName}</bdi></strong> <bdi>({current.username})</bdi></p>
-            <button type="button" className="retry" onClick={remove} disabled={sending}>ביטול הנציג</button>
+            <button type="button" className="secondary" onClick={remove} disabled={sending}>ביטול הנציג</button>
           </>
         ) : <p><strong>עדיין אין לך נציג.</strong> הקול שלך נספר רק כשמצביעים בעצמך.</p>}
       </div>
       {error && <p role="alert" className="error">{error}</p>}
       {notice && <p role="status" className="success">{notice}</p>}
 
-      <h3>{current ? 'החלפת נציג' : 'בחירת נציג'}</h3>
+      <h2>{current ? 'החלפת נציג' : 'בחירת נציג'}</h2>
       {data.members.length === 0
         ? <p className="empty">עדיין אין חברים נוספים בקהילה.</p>
         : (

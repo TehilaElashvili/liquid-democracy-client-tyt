@@ -1,13 +1,11 @@
 export default function Dashboard({ team, loading, onRetry }) {
   return (
-    <section>
-      <h2>הצוות שלנו</h2>
+    <section className="team">
+      <h2>הצוות שלנו{team && <> · <bdi>{team.name}</bdi></>}</h2>
       {loading ? (
         <p role="status">טוענים את פרטי הצוות…</p>
       ) : team ? (
         <>
-          <p>שם הצוות <strong><bdi>{team.name}</bdi></strong></p>
-          <h3>חברי הצוות</h3>
           <ul>
             {team.members.map((name, index) => (
               <li key={index}>
@@ -20,7 +18,7 @@ export default function Dashboard({ team, loading, onRetry }) {
       ) : (
         <>
           <p role="alert">טעינת פרטי הצוות נכשלה. ודאו שהשרת פועל בכתובת <bdi>localhost:8080</bdi> ונסו שוב.</p>
-          <button type="button" className="retry" onClick={onRetry}>ניסיון נוסף</button>
+          <button type="button" className="secondary" onClick={onRetry}>ניסיון נוסף</button>
         </>
       )}
     </section>

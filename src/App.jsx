@@ -16,6 +16,9 @@ export default function App() {
   const page = useHash()
   const proposalId = page.match(/^proposal\/(\d+)$/)?.[1]
 
+  // מסך חדש מתחיל מלמעלה.
+  useEffect(() => { window.scrollTo(0, 0) }, [page])
+
   // אחרי רענון הדף שואלים את השרת אם המשתמש עדיין מחובר.
   useEffect(() => {
     server.get('/me')
@@ -64,36 +67,47 @@ export default function App() {
     }
   }
 
-  return (
-    <main className={user ? 'wide' : undefined}>
-      <header>
-        <img src="/ballot.svg" alt="" width="38" height="38" />
-        דמוקרטיה נזילה
-      </header>
+  const brand = (
+    <div className="brand">
+      <img src="/ballot.svg" alt="" width="36" height="36" />
+      דמוקרטיה נזילה
+    </div>
+  )
 
-      {error && <p role="alert" className="error">{error}</p>}
-      {checking ? (
-        <p role="status">בודקים אם יש חיבור פעיל…</p>
-      ) : user ? (
-        <>
-          <h1>שלום, <bdi>{user.displayName}</bdi></h1>
-          <nav aria-label="ראשי">
-            <a href="#" aria-current={page === '' ? 'page' : undefined}>הצבעות</a>
-            <a href="#delegate" aria-current={page === 'delegate' ? 'page' : undefined}>הנציג שלי</a>
-          </nav>
-          {proposalId ? <ProposalPage key={proposalId} id={proposalId} onSessionEnded={sessionEnded} />
-            : page === 'delegate' ? <DelegatePage onSessionEnded={sessionEnded} />
-              : (
-                <>
-                  <Proposals onSessionEnded={sessionEnded} />
-                  <Dashboard team={team} loading={loading} onRetry={loadTeam} />
-                </>
-              )}
-          <button type="button" className="retry" onClick={logout}>יציאה</button>
-        </>
-      ) : (
-        <Login onLogin={enter} />
-      )}
-    </main>
+  if (checking || !user) {
+    return (
+      <main className="entry">
+        {brand}
+        {error && <p role="alert" className="error">{error}</p>}
+        {checking ? <p role="status" className="note">בודקים אם יש חיבור פעיל…</p> : <Login onLogin={enter} />}
+      </main>
+    )
+  }
+
+  return (
+    <>
+      <header className="topbar">
+        {brand}
+        <nav aria-label="ראשי">
+          <a href="#" aria-current={page === '' ? 'page' : undefined}>הצבעות</a>
+          <a href="#delegate" aria-current={page === 'delegate' ? 'page' : undefined}>הנציג שלי</a>
+        </nav>
+        <div className="account">
+          <bdi>{user.displayName}</bdi>
+          <button type="button" className="secondary" onClick={logout}>יציאה</button>
+        </div>
+      </header>
+      <main>
+        {error && <p role="alert" className="error">{error}</p>}
+        {proposalId ? <ProposalPage key={proposalId} id={proposalId} onSessionEnded={sessionEnded} />
+          : page === 'delegate' ? <DelegatePage onSessionEnded={sessionEnded} />
+            : (
+              <>
+                <Proposals onSessionEnded={sessionEnded} />
+                <Dashboard team={team} loading={loading} onRetry={loadTeam} />
+              </>
+            )}
+      </main>
+    </>
   )
 }

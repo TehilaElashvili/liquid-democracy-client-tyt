@@ -20,7 +20,7 @@ export default function ProposalPage({ id, onSessionEnded }) {
   const { proposal, tally, events } = board
   return (
     <section>
-      <a href="#">חזרה להצבעות</a>
+      <a href="#" className="back">חזרה להצבעות</a>
       {proposal.simulation && (
         <p className="simulation-note"><strong>סימולציה.</strong> כל המצביעים מדומים, והתוצאה לא משפיעה על הצבעות אמיתיות.</p>
       )}
@@ -29,18 +29,22 @@ export default function ProposalPage({ id, onSessionEnded }) {
         <span>{proposal.topic}</span>
         {proposal.status !== 'CLOSED' && !connected && <span role="status">מתחברים לעדכונים…</span>}
       </div>
-      <h2 className="proposal-title"><bdi>{proposal.title}</bdi></h2>
+      <h1 className="proposal-title"><bdi>{proposal.title}</bdi></h1>
       <p className="description">{proposal.description}</p>
       <p className="times">
         פתיחה: {formatTime(proposal.opensAt)} · סיום: {formatTime(proposal.closesAt)}
         <TimeLeft board={board} />
       </p>
 
+      <div className="board">
+      <div className="board-side">
       <Results tally={tally} status={proposal.status} />
       {!proposal.simulation && (
         <MyVote key={id} board={board} onSessionEnded={onSessionEnded} />
       )}
+      </div>
       <EventLog events={events} simulation={proposal.simulation} />
+      </div>
     </section>
   )
 }
@@ -73,16 +77,16 @@ function Results({ tally, status }) {
   const verdict = tally.totalFor === tally.totalAgainst ? 'תיקו'
     : tally.totalFor > tally.totalAgainst ? 'ההצעה התקבלה' : 'ההצעה נדחתה'
   return (
-    <div className="results">
-      <h3>{status === 'CLOSED' ? `תוצאה סופית: ${verdict}` : 'תוצאות עד עכשיו'}</h3>
+    <div className="panel results">
+      <h2>{status === 'CLOSED' ? `תוצאה סופית: ${verdict}` : 'תוצאות עד עכשיו'}</h2>
       <div className="numbers">
         <div className="for">
           <span>בעד</span><strong>{tally.totalFor}</strong>
-          <small>{tally.directFor} הצביעו בעצמם, {tally.totalFor - tally.directFor} דרך נציג</small>
+          <small>{tally.directFor} הצביעו בעצמם<br />{tally.totalFor - tally.directFor} דרך נציג</small>
         </div>
         <div className="against">
           <span>נגד</span><strong>{tally.totalAgainst}</strong>
-          <small>{tally.directAgainst} הצביעו בעצמם, {tally.totalAgainst - tally.directAgainst} דרך נציג</small>
+          <small>{tally.directAgainst} הצביעו בעצמם<br />{tally.totalAgainst - tally.directAgainst} דרך נציג</small>
         </div>
         <div>
           <span>לא נספרו</span><strong>{tally.uncounted}</strong>
@@ -134,7 +138,7 @@ function MyVote({ board, onSessionEnded }) {
   const direct = mine.source === 'DIRECT'
   return (
     <div className="panel my-vote">
-      <h3>הקול שלי</h3>
+      <h2>הקול שלי</h2>
       <p role="status"><strong>{mine.message}</strong></p>
       {mine.hint && <p>{mine.hint}</p>}
       {error && <p role="alert" className="error">{error}</p>}
@@ -148,9 +152,9 @@ function MyVote({ board, onSessionEnded }) {
             </button>
           ))}
           {direct && (
-            <button type="button" className="retry" disabled={sending}
+            <button type="button" className="secondary" disabled={sending}
               onClick={() => act(() => server.delete(`/proposals/${id}/vote`))}>
-              ביטול ההצבעה שלי
+              ביטול ההצבעה
             </button>
           )}
         </div>
@@ -162,13 +166,13 @@ function MyVote({ board, onSessionEnded }) {
 
 function EventLog({ events, simulation }) {
   const [selectedId, setSelectedId] = useState(null)
-  if (events.length === 0) return <p className="empty">עוד לא היו אירועים בהצבעה הזאת.</p>
+  if (events.length === 0) return <p className="panel">עוד לא היו אירועים בהצבעה הזאת.</p>
   const selected = events.find((event) => event.id === selectedId)
   const shown = selected ?? events[0]
   return (
-    <div>
-      <h3>{selected ? 'האירוע שבחרת' : 'האירוע האחרון'}</h3>
-      <div className="panel spotlight">
+    <div className="panel">
+      <h2>{selected ? 'האירוע שבחרת' : 'האירוע האחרון'}</h2>
+      <div className="spotlight">
         <p><strong>{shown.description}</strong></p>
         <p className="change">
           <Change label="בעד" total={shown.totalFor} delta={shown.deltaFor} />
@@ -176,16 +180,20 @@ function EventLog({ events, simulation }) {
           <Change label="לא נספרו" total={shown.uncounted} delta={-shown.deltaFor - shown.deltaAgainst} />
         </p>
         {selected && (
-          <button type="button" className="retry" onClick={() => setSelectedId(null)}>חזרה לאירוע האחרון</button>
+          <button type="button" className="secondary" onClick={() => setSelectedId(null)}>חזרה לאירוע האחרון</button>
         )}
       </div>
-      <h3>יומן האירועים</h3>
-      <p>לוחצים על אירוע כדי לעצור עליו ולראות מה הוא שינה.{simulation && ' השמות מדומים.'}</p>
+      <h2>יומן האירועים</h2>
+      <p className="hint">לוחצים על אירוע כדי לעצור עליו ולראות מה הוא שינה.{simulation && ' השמות מדומים.'}</p>
       <ol className="events">
         {events.map((event) => (
           <li key={event.id}>
             <button type="button" aria-pressed={event.id === shown.id} onClick={() => setSelectedId(event.id)}>
-              <time dateTime={event.createdAt}>{new Date(event.createdAt).toLocaleTimeString('he-IL')}</time>
+              <span className="event-head">
+                <time dateTime={event.createdAt}>{new Date(event.createdAt).toLocaleTimeString('he-IL')}</time>
+                <Impact label="בעד" delta={event.deltaFor} />
+                <Impact label="נגד" delta={event.deltaAgainst} />
+              </span>
               <span>{event.description}</span>
               <Expected event={event} />
             </button>
@@ -193,6 +201,14 @@ function EventLog({ events, simulation }) {
         ))}
       </ol>
     </div>
+  )
+}
+
+/** כמה קולות האירוע הוסיף או הוריד, כדי לסרוק את היומן בלי לפתוח כל שורה. */
+function Impact({ label, delta }) {
+  if (delta === 0) return null
+  return (
+    <span className={`impact ${label === 'בעד' ? 'for' : 'against'}`}>{label} <bdi>{delta > 0 ? '+' : ''}{delta}</bdi></span>
   )
 }
 

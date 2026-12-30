@@ -20,6 +20,10 @@ function timeToNextChange({ serverTime, proposals }) {
   return Math.min(MAX_WAIT, ...upcoming)
 }
 
+function When({ time }) {
+  return <time dateTime={time}>{formatTime(time)}</time>
+}
+
 export default function Proposals({ onSessionEnded }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -70,9 +74,13 @@ export default function Proposals({ onSessionEnded }) {
   return (
     <section>
       {error && <p role="alert" className="error">{error}</p>}
-      {writing
-        ? <NewProposal topics={data.topics} onPublished={published} onCancel={() => setWriting(false)} />
-        : <button type="button" onClick={() => setWriting(true)}>פרסום הצעה חדשה</button>}
+      <div className="page-head">
+        <h1>הצבעות</h1>
+        {!writing && <button type="button" onClick={() => setWriting(true)}>פרסום הצעה חדשה</button>}
+      </div>
+      {writing && (
+        <NewProposal topics={data.topics} onPublished={published} onCancel={() => setWriting(false)} />
+      )}
 
       {data.proposals.length === 0 && !writing && (
         <p className="empty">עדיין אין הצעות בקהילה. אפשר לפרסם את הראשונה.</p>
@@ -81,7 +89,8 @@ export default function Proposals({ onSessionEnded }) {
         const proposals = data.proposals.filter((proposal) => proposal.status === group.status)
         return proposals.length > 0 && (
           <div key={group.status}>
-            <h2>{group.title} ({proposals.length})</h2>
+            <h2>{group.title} <span className="count">{proposals.length}</span></h2>
+            <div className="cards">
             {proposals.map((proposal) => (
               <article key={proposal.id} className="proposal">
                 <div className="proposal-tags">
@@ -91,21 +100,26 @@ export default function Proposals({ onSessionEnded }) {
                 </div>
                 <h3><a href={`#proposal/${proposal.id}`}><bdi>{proposal.title}</bdi></a></h3>
                 <p className="description">{proposal.description}</p>
-                <dl>
-                  <div><dt>פתיחה</dt><dd><time dateTime={proposal.opensAt}>{formatTime(proposal.opensAt)}</time></dd></div>
-                  <div><dt>סיום</dt><dd><time dateTime={proposal.closesAt}>{formatTime(proposal.closesAt)}</time></dd></div>
-                  <div><dt>פורסם על ידי</dt><dd><bdi>{proposal.authorName}</bdi></dd></div>
-                </dl>
+                <p className="meta">
+                  {group.status === 'SCHEDULED' && <span>נפתחת <When time={proposal.opensAt} /></span>}
+                  <span>{group.status === 'CLOSED' ? 'נסגרה' : 'נסגרת'} <When time={proposal.closesAt} /></span>
+                  <span>מאת <bdi>{proposal.authorName}</bdi></span>
+                </p>
               </article>
             ))}
+            </div>
           </div>
         )
       })}
 
-      <h2>תרחיש ארבעת החברים</h2>
-      <p>נועה, עומר, יעל ודני פועלים לפי הסדר במשך כדקה, ואחרי כל פעולה הספירה מושווית לתוצאה הצפויה.</p>
+      <div className="panel demo">
+        <div>
+          <h2>תרחיש ארבעת החברים</h2>
+          <p>נועה, עומר, יעל ודני פועלים לפי הסדר במשך כדקה, ואחרי כל פעולה הספירה מושווית לתוצאה הצפויה.</p>
+        </div>
+        <button type="button" className="secondary" onClick={startFourMembers}>הפעלת התרחיש</button>
+      </div>
       {demoError && <p role="alert" className="error">{demoError}</p>}
-      <button type="button" className="retry" onClick={startFourMembers}>הפעלת התרחיש</button>
     </section>
   )
 }
