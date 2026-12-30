@@ -90,14 +90,18 @@ label {
   font-weight: bold;
 }
 
-input, button {
+main.wide {
+  width: min(100%, 720px);
+}
+
+input, textarea, select, button {
   width: 100%;
   border-radius: 9px;
   padding: 11px 14px;
   font: inherit;
 }
 
-input {
+input, textarea, select {
   margin-top: 6px;
   border: 1px solid #99b3ab;
   font-weight: normal;
@@ -124,6 +128,100 @@ button:hover {
 
 .retry:hover {
   background: #d5e9df;
+}
+
+h3 {
+  margin: 8px 0 4px;
+  font-size: 17px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+select {
+  background: white;
+}
+
+fieldset {
+  margin: 16px 0 0;
+  padding: 0;
+  border: none;
+}
+
+legend {
+  padding: 0;
+  font-weight: bold;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-weight: normal;
+}
+
+.choice input {
+  width: auto;
+  margin: 0;
+}
+
+.panel, .proposal {
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid #d5e1db;
+  border-radius: 14px;
+}
+
+.panel h2 {
+  margin-top: 0;
+}
+
+.note, .empty {
+  margin-top: 16px;
+}
+
+.proposal h3, .description {
+  overflow-wrap: anywhere;
+}
+
+.description {
+  white-space: pre-line;
+}
+
+.proposal-tags {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.status {
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-weight: bold;
+}
+
+.status.open { background: #c5ecdf; }
+.status.scheduled { background: #ffe0c2; }
+.status.closed { background: #e3e8e6; }
+
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 14px 0 0;
+}
+
+dt {
+  color: #48615d;
+  font-size: 14px;
+}
+
+dd {
+  margin: 0;
+  font-weight: bold;
 }
 
 button:disabled {

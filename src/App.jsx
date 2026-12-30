@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { server, errorMessage } from './server.js'
 import Login from './Login.jsx'
 import Dashboard from './Dashboard.jsx'
+import Proposals from './Proposals.jsx'
 
 export default function App() {
   const [user, setUser] = useState(null)
@@ -25,6 +26,11 @@ export default function App() {
     setUser(loggedInUser)
     loadTeam()
   }
+
+  const sessionEnded = useCallback(() => {
+    setUser(null)
+    setError('החיבור הסתיים. צריך להתחבר שוב.')
+  }, [])
 
   async function logout() {
     setError('')
@@ -54,7 +60,7 @@ export default function App() {
   }
 
   return (
-    <main>
+    <main className={user ? 'wide' : undefined}>
       <header>
         <img src="/ballot.svg" alt="" width="38" height="38" />
         דמוקרטיה נזילה
@@ -65,8 +71,10 @@ export default function App() {
         <p role="status">בודקים אם יש חיבור פעיל…</p>
       ) : user ? (
         <>
-          <Dashboard user={user} team={team} loading={loading} onRetry={loadTeam} />
-          <button type="button" onClick={logout}>יציאה</button>
+          <h1>שלום, <bdi>{user.displayName}</bdi></h1>
+          <Proposals onSessionEnded={sessionEnded} />
+          <Dashboard team={team} loading={loading} onRetry={loadTeam} />
+          <button type="button" className="retry" onClick={logout}>יציאה</button>
         </>
       ) : (
         <Login onLogin={enter} />

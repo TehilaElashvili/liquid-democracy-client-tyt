@@ -1,13 +1,13 @@
-export default function Dashboard({ user, team, loading, onRetry }) {
+export default function Dashboard({ team, loading, onRetry }) {
   return (
     <section>
-      <h1>שלום, <bdi>{user.displayName}</bdi></h1>
+      <h2>הצוות שלנו</h2>
       {loading ? (
         <p role="status">טוענים את פרטי הצוות…</p>
       ) : team ? (
         <>
           <p>שם הצוות <strong><bdi>{team.name}</bdi></strong></p>
-          <h2>חברי הצוות</h2>
+          <h3>חברי הצוות</h3>
           <ul>
             {team.members.map((name, index) => (
               <li key={index}>
